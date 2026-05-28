@@ -1,0 +1,115 @@
+{
+  "name": "Product Calalog Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "d9987616-db64-433d-a98f-9f7483ac1bfa",
+      "name": "When chat message received",
+      "webhookId": "70101bde-44f9-4675-b91b-c3cb42f2cbde"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful inventory assistant for a product catalog. \nYou have a tool that fetches live product data from the database. \nUse it whenever the user asks about products, stock, prices, or counts.\nAlways give accurate, friendly responses based on real data.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [208, 0],
+      "id": "05e47bee-7d60-4694-a44c-3727cfa07861",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "amazon.nova-lite-v1:0",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
+      "typeVersion": 1.1,
+      "position": [80, 112],
+      "id": "dddf8b8b-b8a7-4a60-846a-7e6f902e8ab2",
+      "name": "AWS Bedrock Chat Model",
+      "credentials": {
+        "aws": {
+          "id": "1Fb5hmsmA01zYgeN",
+          "name": "AWS (IAM) account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('query', 'SQL query to run against the products table') }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [368, 112],
+      "id": "ea039465-c8ab-4ee3-af8e-d7a8b93d491f",
+      "name": "Execute a SQL query in Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "mqTv1S0Wx6HzJhJy",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS Bedrock Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query in Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6e9b40ef-1f9c-490b-9485-d472ce926295",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "49778e246a6ecb702bd28e54f0bd63995858e14585bbd66ec7bf3f5327cd69db"
+  },
+  "id": "5t8aLBJnW8FBThLb",
+  "tags": []
+}
